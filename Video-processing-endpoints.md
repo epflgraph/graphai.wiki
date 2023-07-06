@@ -46,16 +46,16 @@ This cleanup will be done periodically using a script, which deletes old files b
     * POST `/video/retrieve_url` with video url → task_id
     * GET `/video/retrieve_url/status/{task_id}` → video_token
 2. Detecting slides
-    * POST `/video/detect_slides with video_token` → task_id
+    * POST `/video/detect_slides` with video_token → task_id
     * GET `/video/detect_slides/status/{task_id}` → list of slide_tokens
 3. Extracting audio
-    * POST `/video/extract_audio with video_token` → task_id
+    * POST `/video/extract_audio` with video_token → task_id
     * GET `/video/extract_audio/status/{task_id}` → audio_token
 4. Performing OCR on a slide
-    * POST `/image/extract_text with slide_token` → task_id
+    * POST `/image/extract_text` with slide_token → task_id
     * GET `/image/extract_text/status/{task_id}` → Text extracted from slide
 5. Transcribing audio (creates full transcript + timestamped subtitles)
-    * POST `/voice/transcribe with audio_token` → task_id
+    * POST `/voice/transcribe` with audio_token → task_id
     * GET `/voice/transcribe/status/{task_id}` → Transcript and subtitles for audio
 6. Detecting the language of some text (OCR results or transcript)
     * POST `/translation/detect_language` with slide or audio text → task_id
