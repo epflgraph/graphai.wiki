@@ -36,12 +36,30 @@ The following graphic demonstrates the logic of both layers of caching, with the
 
 ![caching_graphai](https://github.com/epflgraph/graphai/assets/19549443/a2a6ec5c-5a50-4247-8983-3e09dad783cb)
 
-# Example usage
+### Token expiration
+Since the cached video, image, and audio files are often quite large, they will be cleaned up after a certain amount of time (currently 1 month), after which no new computations can be performed using that token (although its cached results will remain available). Text files (transcription and OCR results) and cache table rows will never be deleted, as they **are** the cached results and deleting them would break the caching logic.
 
-1. Call /video/retrieve_url with video url → video_token
-2. Call /video/detect_slides with video_token → list of slide_tokens
-3. Call /video/extract_audio with video_token → audio_token
-4. Call /image/extract_text with slide_token → Text extracted from slide
-5. Call /voice/transcribe with audio_token → Transcript and subtitles for audio
-6. Call /translation/detect_language with slide or audio text → Text language
-7. Call /translation/translate with the text (+ src and tgt lang) → Translated text
+This cleanup will be done periodically using a script, which deletes old files based on their `date_added` column. This script makes only one change to the cache tables: in the video cache table, it sets the `origin_token` column corresponding to each deleted video token to `null`. Since this column contains the URL of the video, erasing it allows for the video to be re-downloaded in the future. This is useful, for example, for the already-processed files, which have had their slides extracted but not their audio. Since their video files are not available on the server, audio endpoints cannot be called on them unless the file is re-downloaded, but the file can only be re-downloaded if its url does not return a cache hit on the server. Therefore, the `origin_token` of the old video being `null` means that calling `/retrieve_url` on the video's URL will download the video with a new token, and once the new video is fingerprinted, it will automatically be associated with the old token. This would allow us to both compute new results (e.g. audio endpoints) **and** to retrieve the cached results of the old token (e.g. image endpoints) for the new token.
+
+# Example usage
+1. Retrieving a video file
+    * POST /video/retrieve_url with video url → task_id
+    * GET /video/retrieve_url/status/{task_id} → video_token
+2. Detecting slides
+    * POST /video/detect_slides with video_token → task_id
+    * GET /video/detect_slides/status/{task_id} → list of slide_tokens
+3. Extracting audio
+    * POST /video/extract_audio with video_token → task_id
+    * GET /video/extract_audio/status/{task_id} → audio_token
+4. Performing OCR on a slide
+    * POST /image/extract_text with slide_token → task_id
+    * GET /image/extract_text/status/{task_id} → Text extracted from slide
+5. Transcribing audio (creates full transcript + timestamped subtitles)
+    * POST /voice/transcribe with audio_token → task_id
+    * GET /voice/transcribe/status/{task_id} → Transcript and subtitles for audio
+6. Detecting the language of some text (OCR results or transcript)
+    * POST /translation/detect_language with slide or audio text → task_id
+    * GET /translation/detect_language/status/{task_id} → Text language
+7. Translating text
+    * POST /translation/translate with the text (+ src and tgt lang) → task_id
+    * GET /translation/translate/status/{task_id} → Translated text
