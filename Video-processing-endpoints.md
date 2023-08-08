@@ -66,3 +66,6 @@ Most endpoints have a `force` flag that, if set to `true` (and if the token has 
 7. Translating text
     * POST `/translation/translate` with the text (+ src and tgt lang) → task_id
     * GET `/translation/translate/status/{task_id}` → Translated text
+8. Summarizing text / generating titles for text
+    * POST `/summarization/summary` or `/summarization/title` with the text (+ text type, e.g. "lecture") → task_id
+    * GET `/summarization/summary/status/{task_id}` or `/summarization/title/status/{task_id}` → Summary/Title
