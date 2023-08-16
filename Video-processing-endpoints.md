@@ -1,4 +1,18 @@
-The GraphAI endpoints in `/video`, `/image`, `/voice`, and `/translation` are primarily designed for the purpose of processing videos and use a common token-based caching logic. This page will describe the logic of tokens and caching, and provide an example of how these endpoints can be used.
+The GraphAI endpoints in `/video`, `/image`, `/voice`, `/translation`, and `/completion` are mainly designed for the purpose of processing videos and translating or summarizing text, and use a common token-based caching logic. This page will describe the logic of tokens and caching, and provide an example of how these endpoints can be used.
+
+# Functionalities
+
+## Video processing
+
+The video processing endpoints, contained in `/video`, `/image`, and `/audio` endpoint groups, perform the tasks of video retrieval, audio and slide extraction, audio transcription, and slide text extraction.
+
+## Translation
+
+The `/translation` endpoints currently perform en-fr and fr-en translation.
+
+## Completion
+
+The `/completion` endpoints perform NLP tasks based on LLMs (currently using OpenAI's GPT API). Currently, the endpoints support text summarization and title generation.
 
 # Tokens and caching
 
@@ -67,5 +81,5 @@ Most endpoints have a `force` flag that, if set to `true` (and if the token has 
     * POST `/translation/translate` with the text (+ src and tgt lang) → task_id
     * GET `/translation/translate/status/{task_id}` → Translated text
 8. Summarizing text / generating titles for text
-    * POST `/summarization/summary` or `/summarization/title` with the text (+ text type, e.g. "lecture") → task_id
-    * GET `/summarization/summary/status/{task_id}` or `/summarization/title/status/{task_id}` → Summary/Title
+    * POST `/completion/summary` or `/completion/title` with the text (+ text type, length constraints, desired tone, and other optional parameters) → task_id
+    * GET `/completion/summary/status/{task_id}` or `/completion/title/status/{task_id}` → Summary/Title
