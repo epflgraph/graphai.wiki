@@ -62,7 +62,7 @@ Most endpoints have a `force` flag that, if set to `true` (and if the token has 
 
 ## Fully processing a video
 
-1. Retrieving a video file
+1. Retrieving the video file
     * POST `/video/retrieve_url` with video url → task_id
     * GET `/video/retrieve_url/status/{task_id}` → video_token
 2. Detecting slides
@@ -101,3 +101,19 @@ Most endpoints have a `force` flag that, if set to `true` (and if the token has 
 * POST `/completion/summary/generic` with the 'text' to summarize → task_id
 * GET `/completion/summary/academic_entity/status/{task_id}` → JSON with long and short summary and title generated for the text
 
+### Summarizing a lecture using its slides
+
+Using the summarization, cleanup, and wikify endpoints, you can generate a low-noise and highly accurate summary of a lecture using its slides. All you need to get started is the raw text of all the slides (whose extraction was discussed in the first example, "Fully processing a video").
+
+1. Extracting concepts from the raw slide text
+    * POST `/text/wikify` with slide text → list of raw concepts
+2. Finding the best subset of slides to later use for summarizing the lecture
+    * POST `/completion/slide_subset` with list of slides (for each slide: slide number + list of raw concepts) → list of slide numbers corresponding to the best subset
+3. Cleaning up the raw text of the selected subset of slides
+    * POST `/completion/cleanup` with each slide's raw text → task_id
+    * GET `/completion/cleanup/status/{task_id}` → cleaned-up text
+4. Extracting concepts from the cleaned-up slide text
+    * POST `/text/wikify` with the `for_wikify` attribute of the cleanup's JSON response as input → list of cleaned-up concepts
+5. Summarizing the lecture using the cleaned-up concepts of the best subset of slides
+    * POST `/completion/summary/lecture` with list of slides (for each slide: slide number + list of cleaned concepts) → task_id
+    * GET `/completion/summary/lecture/status/{task_id}` → long and short summary and title generated for the lecture
