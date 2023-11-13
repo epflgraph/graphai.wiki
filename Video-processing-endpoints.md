@@ -12,7 +12,7 @@ The `/translation` endpoints currently perform en-fr and fr-en translation.
 
 ## Completion
 
-The `/completion` endpoints perform NLP tasks based on LLMs (currently using OpenAI's GPT API). Currently, the endpoints support text summarization and title generation.
+The `/completion` endpoints perform NLP tasks based on LLMs (currently using OpenAI's GPT API). Currently, the endpoints support text cleanup and the summarization of lectures, academic entities (units/people), and general text.
 
 # Tokens and caching
 
@@ -59,6 +59,9 @@ This cleanup will be done periodically using a script, which deletes old files b
 Most endpoints have a `force` flag that, if set to `true` (and if the token has not expired), will force a recomputation of the results and will skip the cache lookup. This flag is `false` by default and should be left that way for almost all cases, since we **want cache hits**. Two of the endpoints, however, `/video/detect_slides` and `/video/extract_audio`, have an additional `force_non_self` flag, which is `true` by default. This flag serves the purpose of disabling cache lookup on the *most similar token* while keeping the cache lookup on the *token itself*. In other words, for a non-expired token, it will force slide detection/audio extraction if the results have not been computed for the token itself before. This is to ensure correct results without a hitch in case some files are incompletely processed before the expiration of their tokens. Ideally, you should make sure you run `/voice/transcribe` and `image/extract_text` on every single audio/slide file while the tokens have not expired, and set this flag to `false`. If you get a cache hit on `/video/extract_audio` or `/video/detect_slides` (i.e. the results have `"fresh": false`) and then fail to get transcription or OCR results on the cached tokens, you should set this flag to `true` and re-run `/video/extract_audio` or `/video/detect_slides`.
 
 # Example usage
+
+## Fully processing a video
+
 1. Retrieving a video file
     * POST `/video/retrieve_url` with video url → task_id
     * GET `/video/retrieve_url/status/{task_id}` → video_token
@@ -80,6 +83,21 @@ Most endpoints have a `force` flag that, if set to `true` (and if the token has 
 7. Translating text
     * POST `/translation/translate` with the text (+ src and tgt lang) → task_id
     * GET `/translation/translate/status/{task_id}` → Translated text
-8. Summarizing text / generating titles for text
-    * POST `/completion/summary` or `/completion/title` with the text (+ text type, length constraints, desired tone, and other optional parameters) → task_id
-    * GET `/completion/summary/status/{task_id}` or `/completion/title/status/{task_id}` → Summary/Title
+
+## Generating summaries
+### Summarizing an academic entity
+
+* POST `/completion/summary/academic_entity` with the parameters listed below → task_id
+    * 'name': Name of entity
+    * 'entity': Type of entity, currently 'unit' or 'person'
+    * 'subtype': Subtype of entity (e.g. "laboratory")
+    * 'possible_subtypes': List of possible 'subtype' values
+    * 'text': Description of entity
+    * 'categories': A list of ontology categories associated with the entity
+* GET `/completion/summary/academic_entity/status/{task_id}` → JSON with long and short summary and title generated for the entity, plus its inferred subtype and its top 3 categories based on the provided list
+
+### Summarizing a generic text
+
+* POST `/completion/summary/generic` with the 'text' to summarize → task_id
+* GET `/completion/summary/academic_entity/status/{task_id}` → JSON with long and short summary and title generated for the text
+
