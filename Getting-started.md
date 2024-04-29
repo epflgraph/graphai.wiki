@@ -40,7 +40,7 @@ To use the API, you should authenticate first by calling the /token endpoint:
 curl -X 'POST' 'http://localhost:28800/token' -H 'accept: application/json' -H 'Content-Type: application/x-www-form-urlencoded' -d 'grant_type=&username=YOURUSERNAME&password=YOURPASSWORD&scope=&client_id=&client_secret='
 ```
 
-If you do not have a username and password, contact Ramtin.
+**If you do not have a username and password, contact Ramtin.**
 
 This will return an access token valid for the current session, that you’ll have to include as a header in subsequent requests to other endpoints as follows:
 ```
