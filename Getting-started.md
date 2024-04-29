@@ -43,7 +43,9 @@ curl -X 'POST' 'http://localhost:28800/token' -H 'accept: application/json' -H '
 If you do not have a username and password, contact Ramtin.
 
 This will return an access token valid for the current session, that you’ll have to include as a header in subsequent requests to other endpoints as follows:
+```
 -H 'Authorization: Bearer ACCESSTOKEN'
+```
 
 #### Example direct use: Translate text
 
