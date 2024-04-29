@@ -29,7 +29,11 @@ After pasting this to your config file, you should be able to connect running th
 
 Once the tunnel is open, you should be able to see the API documentation by browsing to localhost:28800 on any browser.
 
-## Authenticate in the API
+## Using the API endpoints
+
+### Direct use
+
+#### Authenticate in the API
 
 To use the API, you should authenticate first by calling the /token endpoint:
 curl -X 'POST' 'http://localhost:28800/token' -H 'accept: application/json' -H 'Content-Type: application/x-www-form-urlencoded' -d 'grant_type=&username=YOURUSERNAME&password=YOURPASSWORD&scope=&client_id=&client_secret='
@@ -39,9 +43,7 @@ If you do not have a username and password, contact Ramtin.
 This will return an access token valid for the current session, that you’ll have to include as a header in subsequent requests to other endpoints as follows:
 -H 'Authorization: Bearer ACCESSTOKEN'
 
-## Using the API endpoints
-
-### Example direct use: Translate text
+#### Example direct use: Translate text
 
 With this you can access the API. To translate texts using the Helsinki models, make a POST request to /translation/translate with the text to translate (more details in the API docs). For instance:
 
@@ -80,4 +82,4 @@ Once you have the task id you’ll have to poll the endpoint /translation/transl
 
 ### Using `graphai-client`
 
-Thanks to Yves' [graphai-client](https://github.com/epflgraph/graphai-client), you can use the API directly through Python with ease, and you won't have to manually deal with the aforementioned `POST` and `GET` requests.
+Thanks to Yves' [graphai-client](https://github.com/epflgraph/graphai-client), you can use the API directly through Python with ease, and you won't have to manually deal with the aforementioned authentication and `POST` and `GET` requests.
