@@ -10,10 +10,6 @@ The video processing endpoints, contained in `/video`, `/image`, and `/audio` en
 
 The `/translation` endpoints currently perform en-fr, fr-en, it-en, and de-en translation.
 
-## Completion
-
-The `/completion` endpoints perform NLP tasks based on LLMs (currently using OpenAI's GPT API). Currently, the endpoints support text cleanup and the summarization of lectures, academic entities (units/people), and general text.
-
 # Tokens and caching
 
 ## Tokens and final results
