@@ -1,4 +1,4 @@
-This page presents some common GraphAI errors that are not caused by bugs in the code, but rather by configuration or server issues, along with their solutions. All solutions assume that the server is running on Ubuntu, but usually you can swap out "systemctl" for "brew services" if running on MacOS.
+This page presents some common GraphAI errors, both errors caused by configuration/server issues and errors caused by lesser known bugs (especially Celery bugs), along with their solutions. All solutions assume that the server is running on Ubuntu, but usually you can swap out "systemctl" for "brew services" if running on MacOS.
 
 # RabbitMQ and Redis
 
