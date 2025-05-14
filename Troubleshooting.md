@@ -18,3 +18,26 @@ GraphAI uses Celery with Redis as its results backend and RabbitMQ as its messag
 * Cause: You probably updated redis-server without restarting its service.
 * **Solution**: `systemctl —user restart redis-server`
 
+# Celery errors (especially after adding new features)
+
+## Too many or too few arguments
+
+You probably have two tasks with the same `name` by mistake. Make sure no two tasks ever have the same name, or Celery will misdetect the signature (as it is basically overwritten) and then tell you that you are not providing enough arguments (or that you are providing too many) even though you are providing the right number.
+
+It is also possible, if the error is in the form of `expected 2 arguments, found 3`, that you ARE actually providing too many arguments. Except for the first task in a chain of tasks, the rest have their **first argument** coming from the result of the **previous task**. Ignoring this fact will result in the aforementioned error.
+
+## Celery chain getting lost
+
+If you have multiple map-reduce steps in your chain, you may run into a very obscure Celery bug. Let's say I have tasks A (preprocessing), B and D (parallel tasks, i.e. `group`), and C and E (callback, i.e. `chord`). And let's say that I have the following chain that I want to orchestrate:
+
+```Python
+tasks = chain([A, group(B(i) for i in range(8)), C, group(D(i) for i in range(8)), E])
+```
+
+This chain will most likely never give you a final result, and when you check for it in Flower (the celery interface, which is found on http://localhost:5555 by default), you will see that the chain vanished after C. This is because each `group` needs to be preceded by a task that is NOT a `chord`. The solution? Create a dummy task `F` that simply gets one input and returns the same, and put it between C and D:
+
+```Python
+tasks = chain([A, group(B(i) for i in range(8)), C, F, group(D(i) for i in range(8)), E])
+```
+
+Your problem should be solved.
