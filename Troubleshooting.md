@@ -28,7 +28,7 @@ It is also possible, if the error is in the form of `expected 2 arguments, found
 
 ## Celery chain getting lost
 
-If you have multiple map-reduce steps in your chain, you may run into a very obscure Celery bug. Let's say I have tasks A (preprocessing), B and D (parallel tasks, i.e. `group`), and C and E (callback, i.e. `chord`). And let's say that I have the following chain that I want to orchestrate:
+If you have multiple map-reduce steps in your chain, you may run into a very obscure Celery bug. Let's say you have tasks A (preprocessing), B and D (parallel tasks, i.e. `group`), and C and E (callback, i.e. `chord`). And let's say that you have the following chain that you want to orchestrate:
 
 ```Python
 tasks = chain([A, group(B(i) for i in range(8)), C, group(D(i) for i in range(8)), E])
