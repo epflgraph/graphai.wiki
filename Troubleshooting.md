@@ -41,3 +41,9 @@ tasks = chain([A, group(B(i) for i in range(8)), C, F, group(D(i) for i in range
 ```
 
 Your problem should be solved.
+
+## Celery worker going offline inexplicably
+
+Sometimes, a Celery worker will simply be killed, especially if you're running the API on a server with low resources. In this case, in the Workers tab on Flower, you will see that the worker is offline, and if you do `htop` on the server, you will not find the `workerLow` process. In such a case, you need to restart the API, although with the default daemons (which we've provided in this Wiki) it'll do so automatically.
+
+However, it is possible for a worker to be severed from the rest while still being alive. Since v3.1, Celery has had a "gossip" feature, which has workers sending each other heartbeats so that they can be synchronized, but sometimes a worker will miss a heartbeat and all the others will believe that it is dead. In order to fix this problem, we have added a `--without-gossip` option to every Celery worker in the `deploy_celery.sh` script. This option disables the gossiping and makes sure your worker won't be disconnected while alive, which would require a complete restart of the API to fix. Be sure to add this option to every one of your Celery daemon files if you're running the API using systemd.
